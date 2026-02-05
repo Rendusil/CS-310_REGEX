@@ -3,49 +3,20 @@
 #include <regex>
 using namespace std;
 
-int main () {
-    string first, middle, last;
-    int streetNumber, zipCode;
-    string streetName, city;
-    string birthdate;
-    string SSN;
-    string phoneNumber;
-    string creditCardNumber;
-
-    cout << "Enter your first, middle, and last name: ";
-    cin >> first >> middle >> last;
-
-    return 0;
-}
-
-
-
-
-
-/*some possible regex pattern validations:
-
-/w+<firstname>\w+<middlename>\w+<lastname>/  
-/\d{1-9}\d{5}\ Streetnumber and Zipcode regex pattern
-/\w+<streetname>\w+<city>\w+<state>/  Address regex pattern
-/\d{2}\/\d{2}\/\d{4}/ Birthdate regex pattern
-/\d{3}[ -]?\d{2}[ -]?\d{4}/ SSN
-/(?:(\+1)[ -])?\(?(?<areacode>\d{3})\)?[ -]?(\d{3})[ -]?(\d{4})/ Phone number regex pattern
-/^(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13})$/ Credit card number regex pattern (Visa: 4xxx, MC: 51-55xx, Amex: 34/37xx)
-
-*/
-
-
-
-
 //Luhn algorithm validation function
 bool isValidLuhn(const string& cardNumber) {
     //Step 1: Remove any spaces or dashes, keep only digits
     string digits = "";
-    for (int i = 0; i < cardNumber.length(); i++) {
+    for (size_t i = 0; i < cardNumber.length(); i++) {
         char c = cardNumber[i];
         if (c >= '0' && c <= '9') {
             digits += c;
         }
+    }
+    
+    //Check that we have a valid length (13-19 digits for most cards)
+    if (digits.length() < 13 || digits.length() > 19) {
+        return false;
     }
     
     //Step 2: Add up all the digits using Luhn's checksum
@@ -70,9 +41,103 @@ bool isValidLuhn(const string& cardNumber) {
     }
     
     //Step 3: If total is divisible by 10, it's valid
-    if (tot % 10 == 0) {
-        return true;
-    } else {
-        return false;
-    }
+    return (tot % 10 == 0);
+}
+
+int main() {
+    // Name validation
+    regex personName("^[A-Z][a-z]+\\s[A-Z][a-z]+\\s[A-Z][a-z]+$");
+    string name;
+    do {
+        cout << "Enter your first, middle, and last name: ";
+        getline(cin, name);
+        if (!regex_match(name, personName)) {
+            cout << "Invalid input. Each name must start with uppercase (e.g., John Michael Smith)\n";
+        }
+    } while (!regex_match(name, personName));
+    cout << "Valid input!\n\n";
+
+    // Street number validation
+    regex StreetNum("^\\d+$");
+    string streetNumber;
+    do {
+        cout << "Enter your street number: ";
+        getline(cin, streetNumber);
+        if (!regex_match(streetNumber, StreetNum)) {
+            cout << "Invalid input. Enter digits only.\n";
+        }
+    } while (!regex_match(streetNumber, StreetNum));
+    cout << "Valid input!\n\n";
+
+    // Street name validation
+    regex NameStreet("^[A-Za-z ]+$");
+    string streetName;
+    do {
+        cout << "Enter your street name: ";
+        getline(cin, streetName);
+        if (!regex_match(streetName, NameStreet)) {
+            cout << "Invalid input. Enter letters only.\n";
+        }
+    } while (!regex_match(streetName, NameStreet));
+    cout << "Valid input!\n\n";
+
+    // Birthday validation
+    regex BirthDay(R"(^(0[1-9]|1[0-2])/(0[1-9]|[12][0-9]|3[01])/\d{4}$)");
+    string BirthDate;
+    do {
+        cout << "Enter your birthday (MM/DD/YYYY): ";
+        getline(cin, BirthDate);
+        if (!regex_match(BirthDate, BirthDay)) {
+            cout << "Invalid input. Use format MM/DD/YYYY.\n";
+        }
+    } while (!regex_match(BirthDate, BirthDay));
+    cout << "Valid input!\n\n";
+
+    // SSN validation (fixed: SSN is ###-##-#### = 9 digits)
+    regex ssnPattern(R"(^\d{3}-\d{2}-\d{4}$)");
+    string Social;
+    do {
+        cout << "Enter your SSN (###-##-####): ";
+        getline(cin, Social);
+        if (!regex_match(Social, ssnPattern)) {
+            cout << "Invalid input. Use format ###-##-####.\n";
+        }
+    } while (!regex_match(Social, ssnPattern));
+    cout << "Valid input!\n\n";
+
+    // Phone number validation
+    regex Phone(R"(^\(\d{3}\)-\d{3}-\d{4}$)");
+    string PhoneNum;
+    do {
+        cout << "Enter your phone number ((###)-###-####): ";
+        getline(cin, PhoneNum);
+        if (!regex_match(PhoneNum, Phone)) {
+            cout << "Invalid input. Use format (###)-###-####.\n";
+        }
+    } while (!regex_match(PhoneNum, Phone));
+    cout << "Valid input!\n\n";
+
+    // Credit card validation using Luhn algorithm
+    regex cardPattern(R"(^[\d\s-]+$)");  // Allow digits, spaces, dashes
+    string creditCard;
+    do {
+        cout << "Enter your credit card number: ";
+        getline(cin, creditCard);
+        if (!regex_match(creditCard, cardPattern)) {
+            cout << "Invalid input. Enter digits only (spaces and dashes allowed).\n";
+        } else if (!isValidLuhn(creditCard)) {
+            cout << "Invalid credit card number (failed Luhn check).\n";
+        }
+    } while (!regex_match(creditCard, cardPattern) || !isValidLuhn(creditCard));
+    cout << "Valid credit card!\n\n";
+
+    cout << "Your information has been validated!\n\n";
+    cout << "Name: " << name << "\n";
+    cout << "Address: " << streetNumber << " " << streetName << "\n";
+    cout << "Birthday: " << BirthDate << "\n";
+    cout << "SSN: ***-**-" << Social.substr(7) << "\n";
+    cout << "Phone: " << PhoneNum << "\n";
+    cout << "Credit Card: ****-****-****-" << creditCard.substr(creditCard.length() - 4) << "\n";
+
+    return 0;
 }
